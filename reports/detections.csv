@@ -1,0 +1,8 @@
+attack_type,severity,ip,count,mitre,recommendation
+SQL Injection,Critical,203.0.113.5,2,T1190 Exploit Public-Facing Application,Use parameterised queries; validate and escape all input.
+Brute Force Login,High,203.0.113.5,8,T1110 Brute Force,"Rate-limit logins, add lockout/CAPTCHA, enforce MFA."
+Cross-Site Scripting (XSS),High,203.0.113.5,1,T1059.007 JavaScript,"Encode output, sanitise HTML input, deploy a Content-Security-Policy."
+Directory Traversal,High,203.0.113.5,1,T1083 File and Directory Discovery,Canonicalise paths and restrict file access to an allowed directory.
+Directory / Path Probing,Medium,198.51.100.23,12,T1595 Active Scanning,Review exposed paths; return uniform errors; alert on scan patterns.
+Known Scanner Tool,Medium,198.51.100.23,12,T1595 Active Scanning,"Confirm whether this scan was authorised; if not, block and investigate."
+Sensitive File Probing,Medium,203.0.113.5,1,T1083 File and Directory Discovery,Remove sensitive files from the web root; block access at the server.

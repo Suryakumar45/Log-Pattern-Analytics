@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: log-pattern-analyzer
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health

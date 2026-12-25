@@ -1,0 +1,91 @@
+# Cybersecurity Log Pattern Analyzer - local Docker lab (free, offline)
+#
+# Start:   docker compose up --build
+# Dashboard:  http://localhost:3000
+# Demo site:  http://localhost:8080   (login admin / demo1234)
+# Backend API docs: http://localhost:8000/docs
+#
+# Simulate attacks (local lab only):
+#   docker compose --profile tools run --rm simulator brute
+#   docker compose --profile tools run --rm simulator all
+#   docker compose --profile tools run --rm normal-user
+#
+# Stop:    docker compose down
+
+services:
+  demo-site:
+    build: ./demo-site
+    container_name: loglab-demo-site
+    ports:
+      - "8080:80"
+    volumes:
+      - demo-logs:/var/log/nginx
+    networks:
+      labnet:
+        ipv4_address: 172.28.0.10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: loglab-backend
+    ports:
+      - "8000:8000"
+    environment:
+      LIVE_LOG: /logs/access.log
+      ANALYZER_DB: /app/data/analyzer.db
+      # Optional later: SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY
+      # for cloud sync + Auth. Core demo works offline without them.
+    volumes:
+      - demo-logs:/logs:ro
+      - analyzer-data:/app/data
+    depends_on:
+      - demo-site
+    networks:
+      labnet:
+        ipv4_address: 172.28.0.20
+
+  frontend:
+    build: ./frontend
+    container_name: loglab-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      labnet:
+        ipv4_address: 172.28.0.30
+
+  simulator:
+    build: ./simulator
+    profiles: ["tools"]
+    environment:
+      DEMO_URL: http://demo-site
+    depends_on:
+      - demo-site
+    networks:
+      labnet:
+        ipv4_address: 172.28.0.40
+
+  normal-user:
+    build: ./simulator
+    profiles: ["tools"]
+    environment:
+      DEMO_URL: http://demo-site
+    command: ["normal"]
+    depends_on:
+      - demo-site
+    networks:
+      labnet:
+        ipv4_address: 172.28.0.50
+
+volumes:
+  demo-logs:
+  analyzer-data:
+
+networks:
+  labnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16

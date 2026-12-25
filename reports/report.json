@@ -1,0 +1,119 @@
+{
+  "file": "sample_logs/sample.log",
+  "total_events": 33,
+  "skipped_lines": 0,
+  "unique_ips": 5,
+  "status_counts": {
+    "200": 9,
+    "401": 8,
+    "403": 1,
+    "404": 13
+  },
+  "detections": [
+    {
+      "attack_type": "SQL Injection",
+      "severity": "Critical",
+      "ip": "203.0.113.5",
+      "count": 2,
+      "mitre": "T1190 Exploit Public-Facing Application",
+      "recommendation": "Use parameterised queries; validate and escape all input.",
+      "evidence": [
+        "203.0.113.5 - - [25/Dec/2026:10:04:20 +0530] \"GET /search?q=%27%20OR%201%3D1-- HTTP/1.1\" 200 1234 \"-\" \"Mozilla/5.0\"",
+        "203.0.113.5 - - [25/Dec/2026:10:04:30 +0530] \"GET /search?q=UNION%20SELECT%20password%20FROM%20users HTTP/1.1\" 200 1234 \"-\" \"Mozilla/5.0\""
+      ]
+    },
+    {
+      "attack_type": "Brute Force Login",
+      "severity": "High",
+      "ip": "203.0.113.5",
+      "count": 8,
+      "mitre": "T1110 Brute Force",
+      "recommendation": "Rate-limit logins, add lockout/CAPTCHA, enforce MFA.",
+      "evidence": [
+        "203.0.113.5 - - [25/Dec/2026:10:03:20 +0530] \"POST /login HTTP/1.1\" 401 1234 \"-\" \"Mozilla/5.0\"",
+        "203.0.113.5 - - [25/Dec/2026:10:03:25 +0530] \"POST /login HTTP/1.1\" 401 1234 \"-\" \"Mozilla/5.0\"",
+        "203.0.113.5 - - [25/Dec/2026:10:03:30 +0530] \"POST /login HTTP/1.1\" 401 1234 \"-\" \"Mozilla/5.0\""
+      ]
+    },
+    {
+      "attack_type": "Cross-Site Scripting (XSS)",
+      "severity": "High",
+      "ip": "203.0.113.5",
+      "count": 1,
+      "mitre": "T1059.007 JavaScript",
+      "recommendation": "Encode output, sanitise HTML input, deploy a Content-Security-Policy.",
+      "evidence": [
+        "203.0.113.5 - - [25/Dec/2026:10:04:40 +0530] \"GET /comment?text=<script>alert(1)</script> HTTP/1.1\" 200 1234 \"-\" \"Mozilla/5.0\""
+      ]
+    },
+    {
+      "attack_type": "Directory Traversal",
+      "severity": "High",
+      "ip": "203.0.113.5",
+      "count": 1,
+      "mitre": "T1083 File and Directory Discovery",
+      "recommendation": "Canonicalise paths and restrict file access to an allowed directory.",
+      "evidence": [
+        "203.0.113.5 - - [25/Dec/2026:10:04:50 +0530] \"GET /download?file=../../etc/passwd HTTP/1.1\" 403 1234 \"-\" \"Mozilla/5.0\""
+      ]
+    },
+    {
+      "attack_type": "Directory / Path Probing",
+      "severity": "Medium",
+      "ip": "198.51.100.23",
+      "count": 12,
+      "mitre": "T1595 Active Scanning",
+      "recommendation": "Review exposed paths; return uniform errors; alert on scan patterns.",
+      "evidence": [
+        "/admin",
+        "/api/v1",
+        "/backup"
+      ]
+    },
+    {
+      "attack_type": "Known Scanner Tool",
+      "severity": "Medium",
+      "ip": "198.51.100.23",
+      "count": 12,
+      "mitre": "T1595 Active Scanning",
+      "recommendation": "Confirm whether this scan was authorised; if not, block and investigate.",
+      "evidence": [
+        "198.51.100.23 - - [25/Dec/2026:10:06:40 +0530] \"GET /admin HTTP/1.1\" 404 1234 \"-\" \"sqlmap/1.8\"",
+        "198.51.100.23 - - [25/Dec/2026:10:06:43 +0530] \"GET /backup HTTP/1.1\" 404 1234 \"-\" \"sqlmap/1.8\"",
+        "198.51.100.23 - - [25/Dec/2026:10:06:46 +0530] \"GET /old HTTP/1.1\" 404 1234 \"-\" \"sqlmap/1.8\""
+      ]
+    },
+    {
+      "attack_type": "Sensitive File Probing",
+      "severity": "Medium",
+      "ip": "203.0.113.5",
+      "count": 1,
+      "mitre": "T1083 File and Directory Discovery",
+      "recommendation": "Remove sensitive files from the web root; block access at the server.",
+      "evidence": [
+        "203.0.113.5 - - [25/Dec/2026:10:05:00 +0530] \"GET /.env HTTP/1.1\" 404 1234 \"-\" \"Mozilla/5.0\""
+      ]
+    }
+  ],
+  "threat_scores": {
+    "203.0.113.5": {
+      "score": 100,
+      "level": "Critical",
+      "attack_types": [
+        "Brute Force Login",
+        "Cross-Site Scripting (XSS)",
+        "Directory Traversal",
+        "SQL Injection",
+        "Sensitive File Probing"
+      ]
+    },
+    "198.51.100.23": {
+      "score": 70,
+      "level": "High",
+      "attack_types": [
+        "Directory / Path Probing",
+        "Known Scanner Tool"
+      ]
+    }
+  }
+}
